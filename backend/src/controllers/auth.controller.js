@@ -10,13 +10,7 @@ const { generateToken } = require("../utils/jwt.utils");
 
 const isProduction = process.env.NODE_ENV === "production";
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: "lax",
-  maxAge: 24 * 60 * 60 * 1000,
-  path: "/",
-};
+const cookieOptions = require("../config/cookie.config");
 
 async function register(req, res, next) {
   try {
@@ -123,10 +117,12 @@ async function login(req, res, next) {
         user: safeUser,
       },
     });
+
   } catch (error) {
     next(error);
   }
 }
+
 
 async function logout(req, res) {
   res.clearCookie("accessToken", {
