@@ -125,12 +125,8 @@ async function login(req, res, next) {
 
 
 async function logout(req, res) {
-  res.clearCookie("accessToken", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+
+  res.clearCookie("accessToken", cookieOptions);
 
   return res.status(200).json({
     success: true,
