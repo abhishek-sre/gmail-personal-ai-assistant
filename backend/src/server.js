@@ -5,9 +5,12 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const app = express();
-
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://gmail-personal-ai-assistant.onrender.com",
+];
 app.use(cors({
-  origin: "https://gmail-personal-ai-assistant-h8ab.vercel.app",
+  origin: allowedOrigins,
   credentials: true,
 }));
 
