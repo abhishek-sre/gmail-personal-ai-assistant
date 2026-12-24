@@ -8,7 +8,7 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "https://gmail-personal-ai-assistant.vercel.app",
-  "http://gmail-ai-assistant.gyanimeter.co.in"
+  "https://gmail-ai-assistant.gyanimeter.co.in"
 ];
 app.use(cors({
   origin: allowedOrigins,
