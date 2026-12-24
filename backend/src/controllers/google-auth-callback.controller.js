@@ -1,4 +1,6 @@
 
+const { google } = require("googleapis");
+
 const oauth2Client = require("../config/google-oauth");
 
 const {
@@ -31,31 +33,59 @@ async function googleAuthCallback(req, res, next) {
       });
     }
 
-    // Verify state and retrieve authenticated application user ID
     const userId = verifyOAuthState(state);
 
-    // Exchange authorization code for Google tokens
     const { tokens } = await oauth2Client.getToken(code);
 
-    oauth2Client.setCredentials(tokens);
-
-    if (tokens.refresh_token) {
-      const encryptedToken = encryptToken(tokens.refresh_token);
-
-      await saveConnectedAccount(
-        userId,
-        "google",
-        encryptedToken
+    if (!tokens.refresh_token) {
+      throw new Error(
+        "Google did not return a refresh token. Please reconnect with consent."
       );
     }
 
-    console.log("Google OAuth successful for user:", userId);
+    const userOAuthClient = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_REDIRECT_URI
+    );
 
-    return res.json({
-      success: true,
-      message: "Google account connected successfully",
-      refreshTokenSaved: Boolean(tokens.refresh_token),
+    userOAuthClient.setCredentials(tokens);
+
+    // Fetch connected Gmail account details
+    const gmail = google.gmail({
+      version: "v1",
+      auth: userOAuthClient,
     });
+
+    const profile = await gmail.users.getProfile({
+      userId: "me",
+    });
+
+    const googleEmail = profile.data.emailAddress;
+
+    if (!googleEmail) {
+      throw new Error("Unable to retrieve connected Gmail address");
+    }
+
+    const encryptedToken = encryptToken(tokens.refresh_token);
+
+    await saveConnectedAccount(
+      userId,
+      "google",
+      encryptedToken,
+      googleEmail
+    );
+
+    console.log(
+      "Google OAuth successful for user:",
+      userId,
+      googleEmail
+    );
+
+    return res.redirect(
+      `${process.env.FRONTEND_URL}/settings?gmail=connected`
+    );
+
   } catch (error) {
     console.error("GOOGLE OAUTH CALLBACK ERROR:", error.message);
     next(error);

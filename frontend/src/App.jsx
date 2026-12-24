@@ -16,21 +16,11 @@ import Drafts from "./pages/Drafts";
 import SentHistory from "./pages/SendHistory";
 import Approvals from "./pages/Approvals";
 import ApprovalHistory from "./pages/ApprovalHistory";
+import Settings from "./pages/Settings";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
-
-function Placeholder({ title }) {
-  return (
-    <div className="p-6">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      <p className="mt-2 text-sm text-gray-500">
-        This section is coming soon.
-      </p>
-    </div>
-  );
-}
 
 function AppLayout() {
   return (
@@ -65,10 +55,7 @@ export default function App() {
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/stream-test" element={<StreamTest />} />
             <Route path="/send-history" element={<SentHistory />} />
-            <Route
-              path="/settings"
-              element={<Placeholder title="Settings" />}
-            />
+            <Route path="/settings" element={<Settings />} />
             <Route
               path="/approval-history"
               element={<ApprovalHistory />}
